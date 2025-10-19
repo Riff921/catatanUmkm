@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Spreadsheet Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        /* Optimized Loading Animation */
+        .loading-spinner {
+            border: 2px solid #f3f4f6;
+            border-top: 2px solid #ea580c;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Lightweight Animations */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+        
+        /* Optimized Transitions */
+        .smooth-transition {
+            transition: all 0.2s ease;
+        }
+        
+        /* Data Cards */
+        .data-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-left: 4px solid transparent;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .data-card:hover {
+            transform: translateY(-4px);
+            border-left-color: #ea580c;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+        
+        .data-card-header {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px 12px 0 0;
+            margin: -1px -1px 0 -1px;
+        }
+        
+        .data-field {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .data-field:last-child {
+            border-bottom: none;
+        }
+        
+        .field-label {
+            font-weight: 600;
+            color: #475569;
+            font-size: 0.875rem;
+            min-width: 0;
+            flex: 0 0 40%;
+        }
+        
+        .field-value {
+            color: #1e293b;
+            font-size: 0.875rem;
+            text-align: right;
+            flex: 1;
+            margin-left: 1rem;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        /* Simplified Glass Effect */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Optimized Data Rows */
+        .data-row {
+            transition: background-color 0.2s ease;
+        }
+        
+        .data-row:hover {
+            background-color: #f8fafc;
+        }
+        
+        /* Simplified Stats Cards */
+        .stats-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Ultra Responsive Design for All Devices */
+        
+        /* Base responsive utilities */
+        .responsive-container {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+        
+        .responsive-grid {
+            display: grid;
+            width: 100%;
+            gap: 1rem;
+        }
+        
+        /* Micro Mobile (280px - 320px) - Very small phones */
+        @media (max-width: 320px) {
+            .container-padding {
+                padding: 0.25rem !important;
+            }
+            
+            .header-padding {
+                padding: 0.5rem !important;
+            }
+            
+            .main-padding {
+                padding: 0.5rem !important;
+            }
+            
+            .stats-card {
+                padding: 0.5rem !important;
+                margin: 0.125rem 0;
+            }
+            
+            .data-card {
+                padding: 0.5rem;
+                margin: 0.125rem 0;
+                border-radius: 6px;
+            }
+            
+            .data-card-header {
+                padding: 0.5rem;
+                font-size: 0.75rem;
+            }
+            
+            .field-label, .field-value {
+                font-size: 0.625rem;
+                line-height: 1.2;
+            }
+            
+            .data-field {
+                padding: 0.375rem 0;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.25rem;
+            }
+            
+            .field-label {
+                flex: none;
+                min-width: auto;
+            }
+            
+            .field-value {
+                text-align: left;
+                margin-left: 0;
+            }
+            
+            #dataCardsContainer {
+                grid-template-columns: 1fr !important;
+                gap: 0.5rem !important;
+            }
+            
+            .header-title {
+                font-size: 1rem !important;
+            }
+            
+            .stats-icon {
+                width: 1.5rem !important;
+                height: 1.5rem !important;
+            }
+            
+            .stats-icon svg {
+                width: 0.75rem !important;
+                height: 0.75rem !important;
+            }
+            
+            .stats-number {
+                font-size: 1rem !important;
+            }
+            
+            .pagination-container {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .pagination-btn {
+                padding: 0.375rem 0.5rem;
+                font-size: 0.625rem;
+            }
+            
+            .page-number-btn {
+                min-width: 28px;
+                height: 28px;
+                font-size: 0.625rem;
+            }
+        }
+        
+        /* Extra Small Mobile (321px - 480px) */
+        @media (min-width: 321px) and (max-width: 480px) {
+            .container-padding {
+                padding: 0.5rem !important;
+            }
+            
+            .header-padding {
+                padding: 0.75rem !important;
+            }
+            
+            .main-padding {
+                padding: 0.75rem !important;
+            }
+            
+            .stats-card {
+                padding: 0.75rem !important;
+                margin: 0.25rem 0;
+            }
+            
+            .data-card {
+                padding: 0.75rem;
+                margin: 0.25rem 0;
+                border-radius: 8px;
+            }
+            
+            .data-card-header {
+                padding: 0.75rem;
+                font-size: 0.875rem;
+            }
+            
+            .field-label, .field-value {
+                font-size: 0.75rem;
+            }
+            
+            .data-field {
+                padding: 0.5rem 0;
+            }
+            
+            #dataCardsContainer {
+                grid-template-columns: 1fr !important;
+                gap: 0.75rem !important;
+            }
+            
+            .header-title {
+                font-size: 1.25rem !important;
+            }
+            
+            .stats-icon {
+                width: 2rem !important;
+                height: 2rem !important;
+            }
+            
+            .stats-icon svg {
+                width: 1rem !important;
+                height: 1rem !important;
+            }
+            
+            .stats-number {
+                font-size: 1.25rem !important;
+            }
+            
+            .pagination-container {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+            
+            .page-numbers-mobile {
+                max-width: 100%;
+                overflow-x: auto;
+                padding: 0.25rem;
+            }
+        }
+        
+        /* Small Mobile (481px - 640px) */
+        @media (min-width: 481px) and (max-width: 640px) {
+            .container-padding {
+                padding: 0.75rem !important;
+            }
+            
+            .header-padding {
+                padding: 1rem !important;
+            }
+            
+            .main-padding {
+                padding: 1rem !important;
+            }
+            
+            .data-card {
+                margin: 0.375rem 0;
+                padding: 1rem;
+                border-radius: 10px;
+            }
+            
+            #dataCardsContainer {
+                grid-template-columns: 1fr !important;
+                gap: 1rem !important;
+            }
+            
+            .stats-card {
+                padding: 1rem !important;
+            }
+            
+            .header-title {
+                font-size: 1.5rem !important;
+            }
+            
+            .field-label, .field-value {
+                font-size: 0.875rem;
+            }
+        }
+        
+        /* Tablet Portrait (641px - 768px) */
+        @media (min-width: 641px) and (max-width: 768px) {
+            .container-padding {
+                padding: 1rem !important;
+            }
+            
+            .header-padding {
+                padding: 1.25rem !important;
+            }
+            
+            .main-padding {
+                padding: 1.25rem !important;
+            }
+            
+            .stats-grid-tablet {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 1rem;
+            }
+            
+            #dataCardsContainer {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 1rem !important;
+            }
+            
+            .data-card {
+                padding: 1rem;
+            }
+            
+            .field-label, .field-value {
+                font-size: 0.875rem;
+            }
+            
+            .stats-card {
+                padding: 1.25rem !important;
+            }
+        }
+        
+        /* Tablet Landscape (769px - 1024px) */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .container-padding {
+                padding: 1.25rem !important;
+            }
+            
+            .header-padding {
+                padding: 1.5rem !important;
+            }
+            
+            .main-padding {
+                padding: 1.5rem !important;
+            }
+            
+            .stats-grid-desktop {
+                grid-template-columns: repeat(3, 1fr) !important;
+            }
+            
+            #dataCardsContainer {
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 1.25rem !important;
+            }
+            
+            .data-card {
+                padding: 1.25rem;
+            }
+            
+            .field-label, .field-value {
+                font-size: 0.875rem;
+            }
+            
+            .stats-card {
+                padding: 1.5rem !important;
+            }
+        }
+        
+        /* Small Desktop (1025px - 1280px) */
+        @media (min-width: 1025px) and (max-width: 1280px) {
+            .container-max-width {
+                max-width: 1200px;
+            }
+            
+            .container-padding {
+                padding: 1.5rem !important;
+            }
+            
+            .header-padding {
+                padding: 2rem !important;
+            }
+            
+            .main-padding {
+                padding: 2rem !important;
+            }
+            
+            .stats-card {
+                padding: 1.5rem !important;
+            }
+            
+            #dataCardsContainer {
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 1.5rem !important;
+            }
+            
+            .data-card {
+                padding: 1.5rem;
+            }
+            
+            .field-label, .field-value {
+                font-size: 0.875rem;
+            }
+        }
+        
+        /* Medium Desktop (1281px - 1440px) */
+        @media (min-width: 1281px) and (max-width: 1440px) {
+            .container-max-width {
+                max-width: 1300px;
+            }
+            
+            .stats-card {
+                padding: 1.75rem !important;
+            }
+            
+            #dataCardsContainer {
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 1.75rem !important;
+            }
+            
+            .data-card {
+                padding: 1.75rem;
+            }
+            
+            .field-label, .field-value {
+                font-size: 1rem;
+            }
+            
+            .header-title {
+                font-size: 2rem !important;
+            }
+        }
+        
+        /* Large Desktop (1441px - 1920px) */
+        @media (min-width: 1441px) and (max-width: 1920px) {
+            .container-max-width {
+                max-width: 1500px;
+            }
+            
+            .stats-card {
+                padding: 2rem !important;
+            }
+            
+            .stats-number {
+                font-size: 2.25rem !important;
+            }
+            
+            #dataCardsContainer {
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 2rem !important;
+            }
+            
+            .data-card {
+                padding: 2rem;
+            }
+            
+            .field-label, .field-value {
+                font-size: 1.125rem;
+            }
+            
+            .data-card-header {
+                padding: 1.25rem;
+                font-size: 1.125rem;
+            }
+            
+            .header-title {
+                font-size: 2.25rem !important;
+            }
+        }
+        
+        /* Ultra Wide Desktop (1921px+) */
+        @media (min-width: 1921px) {
+            .container-max-width {
+                max-width: 1800px;
+            }
+            
+            .stats-card {
+                padding: 2.5rem !important;
+            }
+            
+            .stats-number {
+                font-size: 3rem !important;
+            }
+            
+            #dataCardsContainer {
+                grid-template-columns: repeat(5, 1fr) !important;
+                gap: 2.5rem !important;
+            }
+            
+            .data-card {
+                padding: 2.5rem;
+            }
+            
+            .field-label, .field-value {
+                font-size: 1.25rem;
+            }
+            
+            .data-card-header {
+                padding: 1.5rem;
+                font-size: 1.25rem;
+            }
+            
+            .header-title {
+                font-size: 3rem !important;
+            }
+        }
+        
+        /* Landscape Orientation Adjustments */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .header-padding {
+                padding: 0.75rem !important;
+            }
+            
+            .main-padding {
+                padding: 0.75rem !important;
+            }
+            
+            .stats-card {
+                padding: 0.75rem !important;
+            }
+            
+            .data-card {
+                padding: 0.75rem !important;
+            }
+            
+            .data-card-header {
+                padding: 0.75rem !important;
+            }
+        }
+        
+        @media (orientation: landscape) and (min-height: 501px) and (max-height: 700px) {
+            .header-padding {
+                padding: 1rem !important;
+            }
+            
+            .main-padding {
+                padding: 1rem !important;
+            }
+            
+            .stats-card {
+                padding: 1rem !important;
+            }
+        }
+        
+        /* Portrait Orientation Adjustments for Tablets */
+        @media (orientation: portrait) and (min-width: 768px) and (max-width: 1024px) {
+            #dataCardsContainer {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 1.5rem !important;
+            }
+        }
+        
+        /* Foldable and Dual Screen Devices */
+        @media (min-width: 540px) and (max-width: 720px) and (orientation: portrait) {
+            #dataCardsContainer {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 1rem !important;
+            }
+        }
+        
+        /* High DPI Displays */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .glass-effect {
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+            }
+            
+            .data-card {
+                border-width: 0.5px;
+            }
+        }
+        
+        @media (-webkit-min-device-pixel-ratio: 3), (min-resolution: 288dpi) {
+            .glass-effect {
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+            }
+        }
+        
+        /* Accessibility - Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            .data-card,
+            .stats-card,
+            .pagination-btn,
+            .page-number-btn {
+                transition: none !important;
+            }
+            
+            .slide-up {
+                animation: none !important;
+            }
+            
+            .fade-in {
+                animation: none !important;
+            }
+            
+            .loading-spinner {
+                animation: none !important;
+            }
+        }
+        
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            .data-card {
+                background: rgba(30, 41, 59, 0.9);
+                border-color: rgba(71, 85, 105, 0.5);
+                color: #f1f5f9;
+            }
+            
+            .field-label {
+                color: #cbd5e1;
+            }
+            
+            .field-value {
+                color: #f1f5f9;
+            }
+        }
+        
+        /* Print Styles */
+        @media print {
+            .header-padding,
+            .main-padding {
+                padding: 1rem !important;
+            }
+            
+            #dataCardsContainer {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 1rem !important;
+            }
+            
+            .data-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            
+            .pagination-container {
+                display: none !important;
+            }
+        }
+        
+        /* Text Handling */
+        .break-words {
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        /* Simple Table Header */
+        .table-header {
+            background: #f8fafc;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        /* Simple Pagination Buttons */
+        .pagination-btn {
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+        
+        .pagination-btn:hover:not(:disabled) {
+            background-color: #f97316;
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        /* Page Number Buttons */
+        .page-number-btn {
+            transition: all 0.2s ease;
+            min-width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .page-number-btn:hover {
+            background-color: #f97316;
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        .page-number-btn.active {
+            background-color: #ea580c;
+            color: white;
+            border-color: #ea580c;
+        }
+        
+        .page-number-btn.active:hover {
+            background-color: #dc2626;
+            border-color: #dc2626;
+        }
+        
+        /* Loading Container */
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+        }
+        
+        /* Focus States */
+        .pagination-btn:focus,
+        button:focus {
+            outline: 2px solid #ea580c;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body class="h-full bg-gradient-to-br from-orange-50 to-red-100 font-sans">
+    <div class="min-h-full">
+        <!-- Header -->
+        <header class="glass-effect shadow-xl border-b border-gray-200/50">
+            <div class="container-max-width mx-auto container-padding header-padding">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
+                    <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                        <a href="index.html" rel="noopener noreferrer" class="flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center smooth-transition group">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-gray-600 group-hover:text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                        </a>
+                        <div class="flex-1 min-w-0">
+                            <h1 class="header-title text-xl sm:text-2xl lg:text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent flex items-center gap-2 sm:gap-3">
+                                <div class="stats-icon w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-orange-500 rounded-lg flex items-center justify-center">
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                                    </svg>
+                                </div>
+                                <span class="truncate">Dashboard Data</span>
+                            </h1>
+                        </div>
+                    </div>
+                    <button id="refreshBtn" class="w-full sm:w-auto bg-orange-600 hover:bg-orange-700 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg flex items-center justify-center gap-2 sm:gap-3 smooth-transition text-sm sm:text-base">
+                        <svg class="w-4 h-4 smooth-transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span class="hidden sm:inline font-medium">Refresh Data</span>
+                        <span class="sm:hidden font-medium">Refresh</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="responsive-container container-max-width mx-auto container-padding main-padding">
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-container text-center py-4 sm:py-8 md:py-12">
+                <div class="loading-spinner mx-auto mb-3 sm:mb-4"></div>
+                <p class="text-gray-600 loading-text text-xs sm:text-sm md:text-base">Memuat data dari spreadsheet...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" class="hidden text-center py-6 sm:py-8 md:py-12">
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4 sm:p-6 max-w-xs sm:max-w-md mx-auto">
+                    <div class="text-red-600 text-2xl sm:text-4xl mb-3 sm:mb-4">⚠️</div>
+                    <h3 class="text-base sm:text-lg font-semibold text-red-800 mb-2">Gagal Memuat Data</h3>
+                    <p class="text-red-600 mb-3 sm:mb-4 text-sm sm:text-base">Tidak dapat mengakses data spreadsheet. Pastikan link dapat diakses publik.</p>
+                    <button onclick="loadSpreadsheetData()" class="bg-red-600 hover:bg-red-700 text-white px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base">
+                        Coba Lagi
+                    </button>
+                </div>
+            </div>
+
+            <!-- Data Display -->
+            <div id="dataContainer" class="hidden responsive-container">
+                <!-- Stats Cards -->
+                <div id="statsCards" class="responsive-grid stats-grid-tablet stats-grid-desktop grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 md:gap-4 lg:gap-6 mb-3 sm:mb-4 md:mb-6 lg:mb-8">
+                    <!-- Stats will be populated here -->
+                </div>
+
+                <!-- Data Cards Grid -->
+                <div id="dataCardsContainer" class="responsive-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2 sm:gap-3 md:gap-4 lg:gap-6">
+                    <!-- Data cards will be populated here -->
+                </div>
+
+                <!-- Pagination -->
+                <div id="pagination" class="pagination-container flex flex-col items-center gap-2 sm:gap-3 md:gap-4 mt-3 sm:mt-4 md:mt-6 lg:mt-8">
+                    <div class="bg-white px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 md:py-3 rounded-lg text-xs sm:text-sm text-gray-700 border border-gray-200">
+                        <div class="flex items-center gap-1 sm:gap-2 flex-wrap justify-center">
+                            <span class="whitespace-nowrap text-xs sm:text-sm">Halaman <span id="currentPageNum" class="font-bold text-orange-600">1</span></span>
+                            <span class="text-gray-400 hidden sm:inline">•</span>
+                            <span class="whitespace-nowrap text-xs sm:text-sm">Data <span id="showingStart" class="font-bold text-red-600">1</span> - <span id="showingEnd" class="font-bold text-red-600">10</span> dari <span id="totalRows" class="font-bold text-orange-700">0</span></span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-1 sm:gap-2 w-full max-w-full overflow-x-auto">
+                        <button id="prevBtn" class="pagination-btn px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm bg-white border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1 sm:gap-2 flex-shrink-0">
+                            <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                            <span class="hidden sm:inline">Sebelumnya</span>
+                            <span class="sm:hidden">Prev</span>
+                        </button>
+                        
+                        <div id="pageNumbers" class="page-numbers-mobile flex gap-1 overflow-x-auto max-w-full scrollbar-hide">
+                            <!-- Page number buttons will be populated here -->
+                        </div>
+                        
+                        <button id="nextBtn" class="pagination-btn px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm bg-white border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1 sm:gap-2 flex-shrink-0">
+                            <span class="hidden sm:inline">Selanjutnya</span>
+                            <span class="sm:hidden">Next</span>
+                            <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let allData = [];
+        let filteredData = [];
+        let currentPage = 1;
+        const rowsPerPage = 5;
+
+        // Extract spreadsheet ID from URL
+        function getSpreadsheetId(url) {
+            const match = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+            return match ? match[1] : null;
+        }
+
+        // Load data from Google Spreadsheet
+        async function loadSpreadsheetData() {
+            const spreadsheetUrl = "https://docs.google.com/spreadsheets/d/1uFcgBLnzrgJ6APU3TJBmR_MqWNYU5OJq1oQarBTZdKA/edit?usp=sharing";
+            const spreadsheetId = getSpreadsheetId(spreadsheetUrl);
+            
+            if (!spreadsheetId) {
+                showError();
+                return;
+            }
+
+            showLoading();
+
+            try {
+                // Try to fetch as CSV (requires public access)
+                const csvUrl = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/export?format=csv`;
+                const response = await fetch(csvUrl);
+                
+                if (!response.ok) {
+                    throw new Error('Cannot access spreadsheet');
+                }
+
+                const csvText = await response.text();
+                const data = parseCSV(csvText);
+                
+                if (data.length > 0) {
+                    allData = data;
+                    filteredData = [...allData];
+                    displayData();
+                    showDataContainer();
+                } else {
+                    showError();
+                }
+            } catch (error) {
+                console.error('Error loading spreadsheet:', error);
+                showError();
+            }
+        }
+
+        // Parse CSV data
+        function parseCSV(csvText) {
+            const lines = csvText.split('\n').filter(line => line.trim());
+            if (lines.length < 2) return [];
+
+            const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
+            const rows = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const values = lines[i].split(',').map(v => v.replace(/"/g, '').trim());
+                if (values.length === headers.length) {
+                    const row = {};
+                    headers.forEach((header, index) => {
+                        row[header] = values[index];
+                    });
+                    rows.push(row);
+                }
+            }
+
+            return rows;
+        }
+
+        // Display functions
+        function showLoading() {
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('errorState').classList.add('hidden');
+            document.getElementById('dataContainer').classList.add('hidden');
+        }
+
+        function showError() {
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('errorState').classList.remove('hidden');
+            document.getElementById('dataContainer').classList.add('hidden');
+        }
+
+        function showDataContainer() {
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('errorState').classList.add('hidden');
+            document.getElementById('dataContainer').classList.remove('hidden');
+            document.getElementById('dataContainer').classList.add('fade-in');
+        }
+
+        // Display data in cards
+        function displayData() {
+            if (allData.length === 0) return;
+            
+            // Create stats cards
+            createStatsCards();
+            
+            // Display card data
+            displayCardData();
+        }
+
+        // Create statistics cards
+        function createStatsCards() {
+            const statsContainer = document.getElementById('statsCards');
+            const totalRows = allData.length;
+            const headers = Object.keys(allData[0]);
+            
+            // Count non-empty values in first data column (if exists)
+            let filledCount = 0;
+            if (headers.length > 0) {
+                filledCount = allData.filter(row => row[headers[0]] && row[headers[0]].trim()).length;
+            }
+
+            statsContainer.innerHTML = `
+                <div class="stats-card rounded-lg">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stats-icon w-10 h-10 sm:w-12 sm:h-12 bg-orange-500 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="ml-3 sm:ml-4 flex-1 min-w-0">
+                            <p class="text-xs sm:text-sm font-medium text-gray-600">Total Data</p>
+                            <p class="stats-number text-xl sm:text-2xl font-bold text-orange-600">${totalRows}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stats-card rounded-lg">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stats-icon w-10 h-10 sm:w-12 sm:h-12 bg-red-500 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h4a1 1 0 010 2H6.414l2.293 2.293a1 1 0 01-1.414 1.414L5 6.414V8a1 1 0 01-2 0V4zm9 1a1 1 0 010-2h4a1 1 0 011 1v4a1 1 0 01-2 0V6.414l-2.293 2.293a1 1 0 11-1.414-1.414L13.586 5H12zm-9 7a1 1 0 012 0v1.586l2.293-2.293a1 1 0 111.414 1.414L6.414 15H8a1 1 0 010 2H4a1 1 0 01-1-1v-4zm13-1a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 010-2h1.586l-2.293-2.293a1 1 0 111.414-1.414L15 13.586V12a1 1 0 011-1z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="ml-3 sm:ml-4 flex-1 min-w-0">
+                            <p class="text-xs sm:text-sm font-medium text-gray-600">Kolom</p>
+                            <p class="stats-number text-xl sm:text-2xl font-bold text-red-600">${headers.length}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stats-card rounded-lg">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stats-icon w-10 h-10 sm:w-12 sm:h-12 bg-amber-500 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="ml-3 sm:ml-4 flex-1 min-w-0">
+                            <p class="text-xs sm:text-sm font-medium text-gray-600">Data Terisi</p>
+                            <p class="stats-number text-xl sm:text-2xl font-bold text-amber-600">${filledCount}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Display card data with pagination
+        function displayCardData() {
+            const cardsContainer = document.getElementById('dataCardsContainer');
+            const startIndex = (currentPage - 1) * rowsPerPage;
+            const endIndex = startIndex + rowsPerPage;
+            const pageData = filteredData.slice(startIndex, endIndex);
+
+            if (pageData.length === 0) {
+                // Empty state
+                cardsContainer.innerHTML = `
+                    <div class="col-span-full flex flex-col items-center justify-center py-12 text-center">
+                        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-600 mb-2">Tidak ada data yang ditemukan</h3>
+                        <p class="text-gray-500">Coba refresh data atau periksa koneksi internet Anda</p>
+                    </div>
+                `;
+            } else {
+                const headers = Object.keys(allData[0]);
+                
+                // Generate data cards
+                cardsContainer.innerHTML = pageData.map((row, index) => `
+                    <div class="data-card slide-up" style="animation-delay: ${index * 0.1}s">
+                        <div class="data-card-header">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
+                                    <span class="text-white font-bold text-sm">${(currentPage - 1) * rowsPerPage + index + 1}</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-white">Data Entry #${(currentPage - 1) * rowsPerPage + index + 1}</h3>
+                                    <p class="text-white/80 text-sm">ID: ${row[headers[0]] || 'N/A'}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            ${headers.map((header, headerIndex) => `
+                                <div class="data-field">
+                                    <span class="field-label">${header}</span>
+                                    <span class="field-value">${row[header] || '<span class="text-gray-400 italic text-sm">Tidak ada data</span>'}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            updatePagination();
+        }
+
+        // Update pagination
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+            const startIndex = (currentPage - 1) * rowsPerPage + 1;
+            const endIndex = Math.min(currentPage * rowsPerPage, filteredData.length);
+
+            document.getElementById('currentPageNum').textContent = currentPage;
+            document.getElementById('showingStart').textContent = filteredData.length > 0 ? startIndex : 0;
+            document.getElementById('showingEnd').textContent = endIndex;
+            document.getElementById('totalRows').textContent = filteredData.length;
+
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = currentPage === totalPages || totalPages === 0;
+            
+            // Generate page number buttons
+            generatePageNumbers(totalPages);
+        }
+
+        // Generate page number buttons
+        function generatePageNumbers(totalPages) {
+            const pageNumbersContainer = document.getElementById('pageNumbers');
+            pageNumbersContainer.innerHTML = '';
+
+            if (totalPages <= 1) return;
+
+            // Calculate which pages to show (max 5 pages)
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, startPage + 4);
+            
+            // Adjust start page if we're near the end
+            if (endPage - startPage < 4) {
+                startPage = Math.max(1, endPage - 4);
+            }
+
+            // Add first page and ellipsis if needed
+            if (startPage > 1) {
+                addPageButton(1);
+                if (startPage > 2) {
+                    addEllipsis();
+                }
+            }
+
+            // Add page numbers
+            for (let i = startPage; i <= endPage; i++) {
+                addPageButton(i);
+            }
+
+            // Add ellipsis and last page if needed
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    addEllipsis();
+                }
+                addPageButton(totalPages);
+            }
+        }
+
+        // Add page button
+        function addPageButton(pageNum) {
+            const pageNumbersContainer = document.getElementById('pageNumbers');
+            const button = document.createElement('button');
+            button.className = `page-number-btn px-2 sm:px-3 py-2 text-xs sm:text-sm bg-white border border-gray-300 rounded-lg font-medium ${pageNum === currentPage ? 'active' : ''} min-w-8 sm:min-w-10`;
+            button.textContent = pageNum;
+            button.onclick = () => goToPage(pageNum);
+            pageNumbersContainer.appendChild(button);
+        }
+
+        // Add ellipsis
+        function addEllipsis() {
+            const pageNumbersContainer = document.getElementById('pageNumbers');
+            const ellipsis = document.createElement('span');
+            ellipsis.className = 'px-3 py-2 text-sm text-gray-500';
+            ellipsis.textContent = '...';
+            pageNumbersContainer.appendChild(ellipsis);
+        }
+
+        // Go to specific page
+        function goToPage(pageNum) {
+            const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+            if (pageNum >= 1 && pageNum <= totalPages && pageNum !== currentPage) {
+                currentPage = pageNum;
+                displayCardData();
+            }
+        }
+
+
+
+        // Event listeners
+        document.getElementById('refreshBtn').addEventListener('click', loadSpreadsheetData);
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                displayCardData();
+            }
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                displayCardData();
+            }
+        });
+
+        // Initialize
+        loadSpreadsheetData();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'990ba129f6c21e3f',t:'MTc2MDgyODE5Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
